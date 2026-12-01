@@ -606,7 +606,7 @@ def validate_base_config(path: Path, errors: list[str]) -> int:
             if policy not in BUILTIN_POLICIES:
                 errors.append(f"{path.name}:{line_no}: non-builtin policy '{policy}'")
                 continue
-            if rule_type in ("IP-CIDR", "IP-CIDR6", "GEOIP") and "no-resolve" not in parts[3:]:
+            if rule_type in ("IP-CIDR", "IP-CIDR6") and "no-resolve" not in parts[3:]:
                 errors.append(
                     f"{path.name}:{line_no}: {rule_type} rule should include 'no-resolve' "
                     "to avoid unnecessary local DNS lookups"

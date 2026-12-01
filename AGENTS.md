@@ -4,7 +4,7 @@ Personal iOS Shadowrocket configuration & `.sgmodule` repository (online/persona
 
 ## Repository Layout
 
-- `configs/base-personal.conf` — Clean, zero-secrets Taiwan-optimized Shadowrocket base configuration template ready to pair with modules `01`–`05`.
+- `configs/base-personal.conf` — Clean, zero-secrets Mainland China (Shenzhen) Shadowrocket base configuration template ready to pair with modules `01`–`05`.
 - `modules/` — Modular Shadowrocket `.sgmodule` files (`01` through `05`), ordered by intended evaluation precedence.
 - `scripts/validate_modules.py` — Zero-dependency Python 3 validator for module & base config syntax, policy portability, MITM safety, cross-module conflicts, 302 rewrite loop prevention, and zero-secrets checks.
 - `README.md` — Traditional Chinese end-user documentation (matching Shadowrocket's actual `配置` / `設定` UI labels), Raw import links, iOS CA cert setup, upstream media module references, and troubleshooting.

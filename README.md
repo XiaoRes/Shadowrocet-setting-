@@ -4,16 +4,19 @@
 
 ---
 
-## 一、乾淨基礎主配置（一鍵匯入）
+## 一、乾淨基礎主配置（中國大陸／深圳網路環境優化・一鍵匯入）
 
-若想從頭使用一份台灣環境優化、已預先調校好 DNS／內網直連／`always-reject-url-rewrite = true`／`ipv6 = false`／`h2 = true` 的乾淨主配置：
+針對**中國大陸（如深圳）本地網路＋代理節點**調校的乾淨主配置，已內建低延遲國內 DNS、免污染海外規則、Telegram IP 直連修正、國內 `GEOIP,CN` 自動直連，以及 `always-reject-url-rewrite = true`、`ipv6 = false`、`h2 = true`：
 
 - **主配置 Raw 連結（`base-personal.conf`）**：
   ```text
   https://raw.githubusercontent.com/XiaoRes/Shadowrocet-setting-/main/configs/base-personal.conf
   ```
 - **匯入步驟**：打開 Shadowrocket → 底部 **配置（資料夾圖示）** → 右上角 **+** → 貼上上方網址點 **下載** → 點剛下載的 `base-personal.conf` → 選 **使用配置**。
-- **切換直連優先（選用）**：預設為台灣／內網／Apple 核心直連、其餘海外流量走代理（`FINAL,PROXY`）；若只需代理 AI 與特定網站、其餘全直連，點 `base-personal.conf` → **編輯純文字** 將最後一行改為 `FINAL,DIRECT`。
+- **分流邏輯**：
+  - **零污染直走代理（`PROXY`）**：AI 服務（模組 04）、Google／YouTube、X／Reddit／IG／FB／Threads、Telegram（含原生 App IP 段）、WhatsApp／Discord／LINE、台灣論壇與 `.tw`（Dcard／PTT／巴哈）、Netflix／Spotify 等，皆排在 `GEOIP,CN` 之前，完全不經國內 DNS。
+  - **高速直連（`DIRECT`）**：區網／Tailscale、Apple 推送與中國大陸 CDN（App Store 下載飛快）、模組 05 中國常用 App、餓了麼／拼多多／攜程／滴滴／招行／阿里雲／騰訊等，以及未列明的國內 `.com` 站點由 `GEOIP,CN,DIRECT`（使用阿里 `223.5.5.5` + 騰訊 `119.29.29.29` 快速解析）自動直連。
+  - **兜底規則（`FINAL,PROXY`）**：其餘未列明的海外／被牆網站一律走代理。
 
 ---
 
@@ -76,11 +79,12 @@
 always-reject-url-rewrite = true
 ```
 
-### 2. Shadowrocket 順暢度調校（首頁與底部「設定」齒輪圖示）
+### 2. Shadowrocket 順暢度調校（中國大陸／深圳環境）
 - **首頁 → 全域路由**：務必設為 **配置**（分流與 5 支模組才會生效）。
 - **設定 → 延遲測試方法**：建議從 `TCP` 改為 **`CONNECT`**（測出真實代理可用延遲，避免假低延遲節點）。
-- **設定 → 隧道 → IPv6 支援**：節點無完整 IPv6 時保持**關閉**，避免雙棧超時拖慢首開速度。
-- **設定 → UDP → 轉發**：節點支援 UDP 時開啟可改善語音／QUIC；若開啟後影音轉圈卡頓，改回關閉退回 TCP 更穩。
+- **設定 → 隧道 → IPv6 支援**：保持**關閉**，避免跨境節點 IPv6 不通造成雙棧超時卡頓。
+- **設定 → UDP → 轉發**：中國跨境專線／機場常對 UDP 有 QoS 限速——若開啟後覺得 YouTube／IG 轉圈卡頓，**直接關閉 UDP 轉發**讓瀏覽器退回 TCP 通常會明顯變順。
+- **節點挑選**：深圳連**香港**延遲最低（日常刷社群／影音最順）；若使用 ChatGPT／Claude／Gemini 遇香港 IP 地區限制，切換至**台灣／日本／新加坡／美國**節點即可。
 
 ---
 
