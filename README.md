@@ -46,10 +46,8 @@
    https://raw.githubusercontent.com/XiaoRes/Shadowrocet-setting-/main/modules/05-CN-Apps-Direct.sgmodule
    ```
 
-> [!WARNING]
-> **Private 倉庫注意**：若本倉庫維持 **Private** 狀態，Shadowrocket 直接請求上述 `raw.githubusercontent.com` 網址會回傳 `404`。請二選一：
-> - 確認倉庫內無個人節點/敏感資訊後，於 GitHub Settings 改為 **Public**（最省事，支援一鍵更新）。
-> - 維持 Private：改用 GitHub 網頁點進檔案按 **Raw** 取得臨時 Token 連結匯入，或將 `.sgmodule` 存到 iCloud Drive 後從 Shadowrocket 本機匯入。
+> [!NOTE]
+> 本倉庫為 **Public** 公開倉庫，且不包含任何個人代理節點、訂閱網址或 CA 憑證，以上 5 條 `raw.githubusercontent.com` 網址皆可直接在 iPhone Shadowrocket 貼上匯入與一鍵更新。
 
 ---
 
@@ -102,7 +100,7 @@ always-reject-url-rewrite = true
 
 | 症狀 | 常見原因 | 處理方式 |
 | --- | --- | --- |
-| 匯入模組顯示 404 / 下載失敗 | 倉庫為 Private 或網路暫時受限 | 改為 Public、或從 GitHub 網頁按 Raw 複製帶 Token 連結匯入 |
+| 匯入模組顯示 404 / 下載失敗 | 網路暫時受限或 Raw 網址貼錯 | 先開啟 Shadowrocket 代理連線後再點下載，並確認網址尾端無多餘空白 |
 | 開啟模組 02 / 03 後網頁顯示憑證錯誤 | iOS 尚未開啟根憑證完全信任 | 前往 iOS 設定 → 一般 → 關於本機 → 憑證信任設定，開啟 Shadowrocket CA 信任 |
 | 巴哈網頁廣告路徑仍出現或報錯 | 主設定關閉了 URL Rewrite 拒絕 | 確認主設定 `[General]` 內 `always-reject-url-rewrite = true` |
 | 某 App 無法登入或網頁破圖 | 被上游其他模組或主規則攔截 | 在 Shadowrocket **資料** → **代理日誌** 查被 `REJECT` 的網域；本倉庫 5 支模組可逐一關閉二分排查 |
