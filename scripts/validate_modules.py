@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MODULES_DIR = ROOT_DIR / "modules"
+BASE_CONFIG_PATH = ROOT_DIR / "configs" / "base-personal.conf"
 
 REQUIRED_HEADERS = ("name", "desc", "category")
 VALID_SECTIONS = {
@@ -543,6 +544,100 @@ def run_rewrite_loop_tests(modules: list[ParsedModule], errors: list[str]) -> in
     return len(test_cases)
 
 
+def validate_base_config(path: Path, errors: list[str]) -> int:
+    """Validate the public base .conf template for safety, built-in policies, and zero secrets."""
+    if not path.is_file():
+        errors.append(f"Base config template not found: {path}")
+        return 0
+
+    current_section: str | None = None
+    general_kv: dict[str, str] = {}
+    rule_count = 0
+    final_count = 0
+    forbidden_sections = {"Proxy", "Proxy Group"}
+    forbidden_mitm_keys = {"ca-passphrase", "ca-p12"}
+
+    for line_no, raw_line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        line = raw_line.strip()
+        if not line or line.startswith(("#", ";")):
+            continue
+
+        if line.startswith("[") and line.endswith("]"):
+            sec = line[1:-1].strip()
+            if sec in forbidden_sections:
+                errors.append(
+                    f"{path.name}:{line_no}: forbidden section '[{sec}]' in public base config"
+                )
+                current_section = None
+            elif sec not in VALID_SECTIONS:
+                errors.append(f"{path.name}:{line_no}: unsupported section '[{sec}]'")
+                current_section = None
+            else:
+                current_section = sec
+            continue
+
+        if current_section == "General":
+            if "=" not in line:
+                errors.append(f"{path.name}:{line_no}: malformed [General] line '{line}'")
+                continue
+            k, v = (p.strip() for p in line.split("=", 1))
+            general_kv[k] = v
+
+        elif current_section == "Rule":
+            parts = [p.strip() for p in line.split(",")]
+            rule_type = parts[0]
+            if rule_type == "FINAL":
+                if len(parts) < 2 or parts[1] not in BUILTIN_POLICIES:
+                    errors.append(f"{path.name}:{line_no}: invalid FINAL rule '{line}'")
+                else:
+                    final_count += 1
+                    rule_count += 1
+                continue
+            if len(parts) < 3:
+                errors.append(f"{path.name}:{line_no}: invalid [Rule] entry '{line}'")
+                continue
+            target, policy = parts[1].lower(), parts[2]
+            if rule_type not in VALID_RULE_TYPES:
+                errors.append(f"{path.name}:{line_no}: unknown rule type '{rule_type}'")
+                continue
+            if rule_type in ("DOMAIN", "DOMAIN-SUFFIX") and not DOMAIN_RE.match(target):
+                errors.append(f"{path.name}:{line_no}: invalid domain '{target}'")
+                continue
+            if policy not in BUILTIN_POLICIES:
+                errors.append(f"{path.name}:{line_no}: non-builtin policy '{policy}'")
+                continue
+            if rule_type in ("IP-CIDR", "IP-CIDR6", "GEOIP") and "no-resolve" not in parts[3:]:
+                errors.append(
+                    f"{path.name}:{line_no}: {rule_type} rule should include 'no-resolve' "
+                    "to avoid unnecessary local DNS lookups"
+                )
+            rule_count += 1
+
+        elif current_section == "MITM":
+            if "=" not in line:
+                errors.append(f"{path.name}:{line_no}: malformed [MITM] line '{line}'")
+                continue
+            k, v = (p.strip() for p in line.split("=", 1))
+            if k in forbidden_mitm_keys:
+                errors.append(
+                    f"{path.name}:{line_no}: sensitive CA key '{k}' must never be committed"
+                )
+            elif k == "hostname" and v:
+                for raw_host in v.removeprefix("%APPEND%").split(","):
+                    host = raw_host.strip().lower()
+                    if host:
+                        ban = is_banned_mitm_host(host)
+                        if ban:
+                            errors.append(f"{path.name}:{line_no}: {ban}")
+
+    if general_kv.get("always-reject-url-rewrite", "").lower() != "true":
+        errors.append(f"{path.name}: [General] must set 'always-reject-url-rewrite = true'")
+    if final_count != 1:
+        errors.append(f"{path.name}: expected exactly 1 FINAL rule, found {final_count}")
+
+    return rule_count
+
+
 def main() -> int:
     if not MODULES_DIR.is_dir():
         print(f"ERROR: modules directory not found at {MODULES_DIR}", file=sys.stderr)
@@ -559,23 +654,28 @@ def main() -> int:
 
     check_cross_module_conflicts(modules, errors, notes)
     rewrite_test_count = run_rewrite_loop_tests(modules, errors)
+    base_rule_count = validate_base_config(BASE_CONFIG_PATH, errors)
 
     total_rules = sum(len(m.rules) for m in modules)
     total_rewrites = sum(len(m.rewrites) for m in modules)
     total_mitm = len({h for m in modules for h in m.mitm_hosts})
 
-    print(f"Validated {len(modules)} modules:")
+    print(f"Validated {len(modules)} modules + 1 base config:")
     for mod in modules:
         print(
             f"  - {mod.name}: {len(mod.rules)} rules, "
             f"{len(mod.rewrites)} rewrites, {len(mod.mitm_hosts)} MITM hosts"
         )
+    print(f"  - {BASE_CONFIG_PATH.name}: {base_rule_count} rules (clean template, zero secrets)")
     print(
-        f"Summary: {total_rules} total rules, {total_rewrites} URL rewrites, "
-        f"{total_mitm} unique MITM hosts, {rewrite_test_count} rewrite/loop tests."
+        f"Summary: {total_rules} module rules, {base_rule_count} base rules, "
+        f"{total_rewrites} URL rewrites, {total_mitm} unique MITM hosts, "
+        f"{rewrite_test_count} rewrite/loop tests."
     )
     if notes:
-        print(f"Cross-module precedence checks verified: {len(notes)} safe specific-over-broad pairs.")
+        print(
+            f"Cross-module precedence checks verified: {len(notes)} safe specific-over-broad pairs."
+        )
 
     if errors:
         print(f"\nFAILED with {len(errors)} error(s):", file=sys.stderr)

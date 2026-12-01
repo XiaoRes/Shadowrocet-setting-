@@ -16,6 +16,7 @@ Thumbs.db
 
 # Local personal configs / certificates (never commit private CA or proxy nodes)
 *.conf
+!configs/base-personal.conf
 *.cer
 *.crt
 *.pem

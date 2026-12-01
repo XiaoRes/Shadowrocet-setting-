@@ -1,10 +1,23 @@
-# Shadowrocket 個人精簡模組集
+# Shadowrocket 個人精簡配置與模組集
 
-精簡、低耗電、免維護的 iOS **Shadowrocket** `.sgmodule` 模組集合。所有模組只使用內建策略（`DIRECT` / `PROXY` / `REJECT*`），可直接疊加在任何既有主設定檔之上，並透過自動化腳本驗證語法、MITM 安全與 302 防迴圈。
+精簡、低耗電、免維護的 iOS **Shadowrocket** 基礎主配置與 `.sgmodule` 模組集合。全部檔案皆使用內建策略（`DIRECT` / `PROXY` / `REJECT*`），不含任何個人節點或憑證，並透過自動化腳本驗證語法、MITM 安全與 302 防迴圈。
 
 ---
 
-## 一、5 支模組總覽
+## 一、乾淨基礎主配置（一鍵匯入）
+
+若想從頭使用一份台灣環境優化、已預先調校好 DNS／內網直連／`always-reject-url-rewrite = true`／`ipv6 = false`／`h2 = true` 的乾淨主配置：
+
+- **主配置 Raw 連結（`base-personal.conf`）**：
+  ```text
+  https://raw.githubusercontent.com/XiaoRes/Shadowrocet-setting-/main/configs/base-personal.conf
+  ```
+- **匯入步驟**：打開 Shadowrocket → 底部 **配置（資料夾圖示）** → 右上角 **+** → 貼上上方網址點 **下載** → 點剛下載的 `base-personal.conf` → 選 **使用配置**。
+- **切換直連優先（選用）**：預設為台灣／內網／Apple 核心直連、其餘海外流量走代理（`FINAL,PROXY`）；若只需代理 AI 與特定網站、其餘全直連，點 `base-personal.conf` → **編輯純文字** 將最後一行改為 `FINAL,DIRECT`。
+
+---
+
+## 二、5 支模組總覽與一鍵匯入連結
 
 | 模組 | 類別 | MITM | 核心用途 |
 | --- | --- | --- | --- |
@@ -14,16 +27,7 @@
 | `04-AI-Apple-SmartRoute` | 智慧分流 | 免 | ChatGPT、Claude、Gemini、Perplexity、Grok、Copilot、Apple Intelligence 走 `PROXY` |
 | `05-CN-Apps-Direct` | 智慧分流 | 免 | Bilibili、微信、小紅書、淘寶、抖音、網易雲、知乎等中國服務走 `DIRECT` |
 
-> [!TIP]
-> - 模組 `01`、`04`、`05` 完全**免開 MITM**，零解密耗電。
-> - 模組 `02`、`03` 使用 `hostname = %APPEND%`，絕不覆蓋既有設定，且刻意排除銀行支付、Apple 系統、影音串流 CDN 與 SSL Pinning App。
-> - 建議在 Shadowrocket 模組列表中保持 `01` → `05` 順序，確保 `01`/`03` 的廣告子網域封鎖優先於 `05` 的父網域直連。
-
----
-
-## 二、一鍵匯入連結（Raw URLs）
-
-在 iPhone 開啟 Shadowrocket → **設定** → **模組** → 右上角 **+** → 貼上以下網址下載：
+在 Shadowrocket → 底部 **配置（資料夾圖示）** → 往下滑點 **模組** → 右上角 **+** → 依序貼上以下 5 條連結下載並啟用（保持 `01` → `05` 順序）：
 
 1. **01 精簡隱私與去廣告（免 MITM）**
    ```text
@@ -47,37 +51,42 @@
    ```
 
 > [!NOTE]
-> 本倉庫為 **Public** 公開倉庫，且不包含任何個人代理節點、訂閱網址或 CA 憑證，以上 5 條 `raw.githubusercontent.com` 網址皆可直接在 iPhone Shadowrocket 貼上匯入與一鍵更新。
+> 本倉庫為 **Public** 公開倉庫，不包含任何個人代理節點、訂閱網址或 CA 憑證，所有 `raw.githubusercontent.com` 網址皆可直接在 Shadowrocket 貼上匯入與一鍵更新。
 
 ---
 
 ## 三、iOS HTTPS 解密（MITM）CA 憑證安裝與信任
 
-僅在啟用 **模組 02**、**模組 03** 或下方 **YouTube / Netflix 上游模組** 時需要完成一次：
+僅在啟用 **模組 02**、**模組 03** 或下方 **YouTube / Netflix 上游模組** 時需要完成一次（位於底部 **配置** 分頁，非「設定」分頁）：
 
-1. **產生憑證**：Shadowrocket → **設定** → **HTTPS 解密** → 開啟「HTTPS 解密」→ 點「憑證」→ **產生新的 CA 憑證**。
+1. **開啟與產生憑證**：Shadowrocket → 底部 **配置（資料夾圖示）** → 點使用中設定檔（例如 `base-personal.conf`）右側 **`ⓘ`** → **HTTPS 解密** → 開啟「HTTPS 解密」開關 → 點「憑證」→ **產生新的 CA 憑證**。
 2. **安裝描述檔**：點「安裝憑證」→ 允許 Safari 下載設定描述檔 → 開啟 iOS **設定** → **已下載描述檔**（或 **一般** → **VPN 與裝置管理**）→ 選擇 Shadowrocket CA 憑證 → 點右上角 **安裝** 並輸入解鎖密碼。
 3. **開啟完全信任（最常漏掉）**：iOS **設定** → **一般** → **關於本機** → 滑到最底 **憑證信任設定** → 開啟 Shadowrocket CA 憑證的 **針對根憑證啟用完全信任**。
-4. **切回確認**：回到 Shadowrocket → **HTTPS 解密** 確認開關為開啟狀態。
+4. **切回確認**：回到 Shadowrocket → **配置** → 主設定檔 **`ⓘ`** → **HTTPS 解密**，確認開關為開啟狀態。
 
 ---
 
-## 四、`always-reject-url-rewrite` 重要提醒
+## 四、`always-reject-url-rewrite` 與網路順暢度建議
 
-模組 03 使用了 `reject-200` 類型的 `[URL Rewrite]` 規則（例如清除巴哈姆特網頁廣告路徑 `/ajax/ad_*`）。請確認主設定檔 `[General]` 區段已啟用：
+### 1. 主設定檔確認（`base-personal.conf` 已內建）
+模組 03 使用 `reject-200` 類型 `[URL Rewrite]` 規則。若使用自有主設定檔，請到 **配置** → 主設定檔 → **編輯純文字**，確認 `[General]` 包含：
 
 ```ini
 [General]
 always-reject-url-rewrite = true
 ```
 
-或在 Shadowrocket 內檢查：**設定** → 點選使用中的主設定檔 → **編輯純文字**，確認未將 `always-reject-url-rewrite` 設為 `false`（否則部分 `reject-*` 重寫規則會被略過而不生效）。
+### 2. Shadowrocket 順暢度調校（首頁與底部「設定」齒輪圖示）
+- **首頁 → 全域路由**：務必設為 **配置**（分流與 5 支模組才會生效）。
+- **設定 → 延遲測試方法**：建議從 `TCP` 改為 **`CONNECT`**（測出真實代理可用延遲，避免假低延遲節點）。
+- **設定 → 隧道 → IPv6 支援**：節點無完整 IPv6 時保持**關閉**，避免雙棧超時拖慢首開速度。
+- **設定 → UDP → 轉發**：節點支援 UDP 時開啟可改善語音／QUIC；若開啟後影音轉圈卡頓，改回關閉退回 TCP 更穩。
 
 ---
 
 ## 五、上游已核實影音參考模組與防衝突守則
 
-以下為社群長期維護的上游影音增強與雙語字幕模組，可按需直接從上游匯入：
+以下為社群長期維護的上游影音增強與雙語字幕模組，可按需在 **配置 → 模組 → +** 匯入：
 
 - **Maasea YouTube Enhance（去廣告 / 畫中畫 / 背景播放）**
   - Raw 連結：`https://raw.githubusercontent.com/Maasea/sgmodule/master/YouTube.Enhance.sgmodule`
@@ -100,19 +109,20 @@ always-reject-url-rewrite = true
 
 | 症狀 | 常見原因 | 處理方式 |
 | --- | --- | --- |
+| 找不到 HTTPS 解密或模組 | 點到了底部「設定（齒輪）」頁 | 切換到底部第二個 **配置（資料夾）** 分頁，點主設定檔右側 **`ⓘ`** |
 | 匯入模組顯示 404 / 下載失敗 | 網路暫時受限或 Raw 網址貼錯 | 先開啟 Shadowrocket 代理連線後再點下載，並確認網址尾端無多餘空白 |
 | 開啟模組 02 / 03 後網頁顯示憑證錯誤 | iOS 尚未開啟根憑證完全信任 | 前往 iOS 設定 → 一般 → 關於本機 → 憑證信任設定，開啟 Shadowrocket CA 信任 |
 | 巴哈網頁廣告路徑仍出現或報錯 | 主設定關閉了 URL Rewrite 拒絕 | 確認主設定 `[General]` 內 `always-reject-url-rewrite = true` |
-| 某 App 無法登入或網頁破圖 | 被上游其他模組或主規則攔截 | 在 Shadowrocket **資料** → **代理日誌** 查被 `REJECT` 的網域；本倉庫 5 支模組可逐一關閉二分排查 |
+| 某 App 無法登入或網頁破圖 | 被上游其他模組或主規則攔截 | 在 Shadowrocket **資料** → **代理日誌** 查被 `REJECT` 的網域；5 支模組可逐一關閉二分排查 |
 | ChatGPT / Claude / Gemini 提示地區不支援 | `PROXY` 所選節點本身在不支援地區 | 切換 Shadowrocket 主節點至支援地區（例如美、日、台依各服務政策而定） |
 | 微信 / Bilibili 廣告未擋下 | 模組 `05` 覆蓋了 `01`/`03` 順序 | 確認 Shadowrocket 中模組 `01`、`03` 啟用且順序位於 `05` 之前 |
-| 銀行 / 支付 App 連線異常 | 其他第三方模組誤加廣泛 MITM（如 `*`） | 檢查 **HTTPS 解密** → 主機名稱是否含 `*` 或銀行網域；本倉庫所有模組均已排除高風險網域 |
+| 銀行 / 支付 App 連線異常 | 其他第三方模組誤加廣泛 MITM（如 `*`） | 檢查 **配置 → 主設定檔 `ⓘ` → HTTPS 解密** 主機名稱是否含 `*` 或銀行網域 |
 
 ---
 
 ## 七、本機自動化驗證
 
-每次修改 `.sgmodule` 後，執行內建驗證腳本（僅需 Python 3 標準函式庫，免安裝套件）：
+每次修改 `.sgmodule` 或 `configs/base-personal.conf` 後，執行內建驗證腳本（僅需 Python 3 標準函式庫，免安裝套件）：
 
 ```bash
 python3 scripts/validate_modules.py
@@ -124,3 +134,4 @@ python3 scripts/validate_modules.py
 - `[MITM]` 強制使用 `hostname = %APPEND%` 且自動阻擋銀行、支付、Apple 系統、影音 CDN、SSL Pinning App 與 `*` 萬用字元
 - 跨模組重複規則、策略衝突與「寬規則覆蓋細規則」優先序檢查
 - 19 組確定性 302 轉址與防無窮迴圈測試（涵蓋跨模組聯動）
+- `configs/base-personal.conf` 零機密（禁 `[Proxy]` / `[Proxy Group]` / CA 私鑰）、`no-resolve`、`always-reject-url-rewrite = true` 檢查
