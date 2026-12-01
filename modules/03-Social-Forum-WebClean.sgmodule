@@ -1,0 +1,45 @@
+#!name=03 社群與台灣論壇網頁淨化（輕量 MITM）
+#!desc=封鎖 X/Reddit/巴哈姆特/Bilibili 獨立廣告與追蹤子網域，並將 Reddit AMP 頁 302 導回乾淨原站。刻意排除內容與圖片主域，確保 Dcard/PTT/巴哈/Reddit/X 正常瀏覽零破圖。
+#!category=社群淨化
+
+[Rule]
+# --- X (Twitter) Dedicated Ad & Analytics Subdomains (Zero MITM, safe for native iOS app) ---
+DOMAIN-SUFFIX,ads-twitter.com,REJECT
+DOMAIN,ads-api.x.com,REJECT-DICT
+DOMAIN,ads-api.twitter.com,REJECT-DICT
+DOMAIN,ads.x.com,REJECT-200
+DOMAIN,ads.twitter.com,REJECT-200
+DOMAIN,analytics.x.com,REJECT-200
+DOMAIN,analytics.twitter.com,REJECT-200
+
+# --- Reddit Dedicated Ad & Event Subdomains (Preserves gql-fed/oauth/i.redd.it/v.redd.it) ---
+DOMAIN,ads.reddit.com,REJECT-200
+DOMAIN,alb.reddit.com,REJECT-200
+DOMAIN,d.reddit.com,REJECT-200
+DOMAIN,e.reddit.com,REJECT-200
+DOMAIN,events.redditmedia.com,REJECT-200
+DOMAIN,w3-reporting.reddit.com,REJECT-200
+
+# --- Bahamut (gamer.com.tw) Dedicated Ad Subdomains (Preserves forum/gnn/ani/bahamut CDN) ---
+DOMAIN,ad.gamer.com.tw,REJECT-200
+DOMAIN,a2.gamer.com.tw,REJECT-200
+DOMAIN,ad2.gamer.com.tw,REJECT-200
+
+# --- Bilibili Dedicated Ad & Tracking Subdomains (Preserves video/API/danmaku) ---
+DOMAIN,cm.bilibili.com,REJECT-DICT
+DOMAIN,ad.bilibili.com,REJECT-DICT
+DOMAIN,data.bilibili.com,REJECT-200
+
+# --- Dcard Dedicated Tracking/Ad Subdomains (Preserves www.dcard.tw API and image CDNs) ---
+DOMAIN,ads.dcard.tw,REJECT-200
+DOMAIN,events.dcard.tw,REJECT-200
+
+[URL Rewrite]
+# Redirect Google AMP Reddit pages to canonical web Reddit
+^https?:\/\/amp\.reddit\.com\/(.*)$ https://www.reddit.com/$1 302
+
+# Drop Bahamut web ad-delivery paths cleanly without breaking page layout
+^https?:\/\/(?:forum|gnn|m)\.gamer\.com\.tw\/ajax\/ad_.* _ reject-200
+
+[MITM]
+hostname = %APPEND% amp.reddit.com, forum.gamer.com.tw, gnn.gamer.com.tw, m.gamer.com.tw

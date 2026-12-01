@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local personal configs / certificates (never commit private CA or proxy nodes)
+*.conf
+*.cer
+*.crt
+*.pem
+*.p12
+*.key
+secrets/

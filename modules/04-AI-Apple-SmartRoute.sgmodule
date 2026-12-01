@@ -1,0 +1,47 @@
+#!name=04 AI 服務與 Apple Intelligence 精準分流（免 MITM）
+#!desc=將 ChatGPT、Claude、Gemini、Perplexity、Grok、GitHub Copilot 與 Apple Intelligence 精準導向 PROXY，避免地區封鎖或誤走直連；使用內建 PROXY 策略，相容任何現有設定檔。
+#!category=智慧分流
+
+[Rule]
+# --- OpenAI / ChatGPT ---
+DOMAIN-SUFFIX,openai.com,PROXY
+DOMAIN-SUFFIX,chatgpt.com,PROXY
+DOMAIN-SUFFIX,oaistatic.com,PROXY
+DOMAIN-SUFFIX,oaiusercontent.com,PROXY
+DOMAIN,ai.com,PROXY
+
+# --- Anthropic / Claude ---
+DOMAIN-SUFFIX,anthropic.com,PROXY
+DOMAIN-SUFFIX,claude.ai,PROXY
+DOMAIN-SUFFIX,claude.com,PROXY
+DOMAIN-SUFFIX,claudeusercontent.com,PROXY
+
+# --- Google Gemini & AI Studio ---
+DOMAIN,gemini.google.com,PROXY
+DOMAIN,aistudio.google.com,PROXY
+DOMAIN,generativelanguage.googleapis.com,PROXY
+DOMAIN,alkalimakersuite-pa.clients6.google.com,PROXY
+DOMAIN,proactivebackend-pa.googleapis.com,PROXY
+DOMAIN,notebooklm.google.com,PROXY
+DOMAIN-SUFFIX,ai.google.dev,PROXY
+DOMAIN-SUFFIX,labs.google,PROXY
+
+# --- Perplexity & xAI / Grok ---
+DOMAIN-SUFFIX,perplexity.ai,PROXY
+DOMAIN-SUFFIX,pplx.ai,PROXY
+DOMAIN-SUFFIX,x.ai,PROXY
+DOMAIN-SUFFIX,grok.com,PROXY
+
+# --- GitHub & Copilot ---
+DOMAIN-SUFFIX,github.com,PROXY
+DOMAIN-SUFFIX,githubusercontent.com,PROXY
+DOMAIN-SUFFIX,githubassets.com,PROXY
+DOMAIN-SUFFIX,githubcopilot.com,PROXY
+
+# --- Apple Intelligence & Private Cloud Compute Relay (Preserves normal iCloud/Push/App Store) ---
+DOMAIN,apple-relay.apple.com,PROXY
+DOMAIN,apple-relay.cloudflare.com,PROXY
+DOMAIN,apple-relay.fastly-edge.com,PROXY
+DOMAIN,cp4.cloudflare.com,PROXY
+DOMAIN,gspe1-ssl.ls.apple.com,PROXY
+DOMAIN,smoot.apple.com,PROXY

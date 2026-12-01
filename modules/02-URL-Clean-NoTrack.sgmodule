@@ -1,0 +1,26 @@
+#!name=02 網址去追蹤淨化（精準白名單 MITM）
+#!desc=純原生 302 重寫（零 JS 引擎開銷），僅針對精選網頁與分享連結網域剝離 utm_*、fbclid、gclid、si、vd_source 等追蹤參數，絕不解密影音串流 CDN 與銀行/強校驗 App。
+#!category=瀏覽增強
+
+[URL Rewrite]
+# --- Generic Tracking Parameters (utm_*, fbclid, gclid, mc_cid, mc_eid, igsh/igshid) ---
+# Case 1: First query param followed by additional params
+^(https?:\/\/[^?#]+)\?(?:utm_[a-z_]+|fbclid|gclid|mc_cid|mc_eid|igsh(?:id)?)=[^&#]*&(.*)$ $1?$2 302
+# Case 2: Only query param (HTTP wire requests never include #fragment)
+^(https?:\/\/[^?#]+)\?(?:utm_[a-z_]+|fbclid|gclid|mc_cid|mc_eid|igsh(?:id)?)=[^&#]*$ $1 302
+# Case 3: Subsequent query param preceded by &
+^(https?:\/\/[^?#]+\?[^#]*)&(?:utm_[a-z_]+|fbclid|gclid|mc_cid|mc_eid|igsh(?:id)?)=[^&#]*(.*)$ $1$2 302
+
+# --- YouTube & Spotify Share Identifier (si=) on watch/share paths only ---
+^(https?:\/\/(?:youtu\.be\/|www\.youtube\.com\/(?:watch|shorts)|m\.youtube\.com\/(?:watch|shorts)|open\.spotify\.com\/)[^?#]*)\?si=[^&#]*&(.*)$ $1?$2 302
+^(https?:\/\/(?:youtu\.be\/|www\.youtube\.com\/(?:watch|shorts)|m\.youtube\.com\/(?:watch|shorts)|open\.spotify\.com\/)[^?#]*)\?si=[^&#]*$ $1 302
+^(https?:\/\/(?:youtu\.be\/|www\.youtube\.com\/(?:watch|shorts)|m\.youtube\.com\/(?:watch|shorts)|open\.spotify\.com\/)[^?#]*\?[^#]*)&si=[^&#]*(.*)$ $1$2 302
+
+# --- Bilibili Video Share Trackers (on /video/ paths only) ---
+^(https?:\/\/(?:www|m)\.bilibili\.com\/video\/[^?#]*)\?(?:vd_source|spm_id_from|from_spmid|share_source|share_medium|share_plat|share_session_id|share_from|share_tag|bbid|ts)=[^&#]*&(.*)$ $1?$2 302
+^(https?:\/\/(?:www|m)\.bilibili\.com\/video\/[^?#]*)\?(?:vd_source|spm_id_from|from_spmid|share_source|share_medium|share_plat|share_session_id|share_from|share_tag|bbid|ts)=[^&#]*$ $1 302
+^(https?:\/\/(?:www|m)\.bilibili\.com\/video\/[^?#]*\?[^#]*)&(?:vd_source|spm_id_from|from_spmid|share_source|share_medium|share_plat|share_session_id|share_from|share_tag|bbid|ts)=[^&#]*(.*)$ $1$2 302
+
+[MITM]
+# Curated low-bandwidth web/share domains only; excludes video CDNs and SSL-pinned apps (e.g. X/Dcard native APIs)
+hostname = %APPEND% youtu.be, www.youtube.com, m.youtube.com, www.bilibili.com, m.bilibili.com, www.reddit.com, old.reddit.com, forum.gamer.com.tw, gnn.gamer.com.tw, m.gamer.com.tw, www.ptt.cc, open.spotify.com

@@ -1,0 +1,78 @@
+#!name=01 精簡隱私與去廣告（免 MITM）
+#!desc=純網域層級精簡封鎖常見行動端廣告 SDK、台灣網頁原生廣告聯播網與 Apple 非必要遙測。免開 MITM、極致省電，刻意避開登入/支付/推播/深層連結網域以避免誤傷。
+#!category=隱私淨化
+
+[Rule]
+# --- Global Web & Mobile Ad Networks ---
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,googlesyndication.com,REJECT
+DOMAIN-SUFFIX,googleadservices.com,REJECT
+DOMAIN-SUFFIX,adservice.google.com,REJECT
+DOMAIN-SUFFIX,admob.com,REJECT
+DOMAIN-SUFFIX,amazon-adsystem.com,REJECT
+DOMAIN-SUFFIX,advertising.com,REJECT
+DOMAIN-SUFFIX,adnxs.com,REJECT
+DOMAIN-SUFFIX,ads.pubmatic.com,REJECT
+DOMAIN-SUFFIX,rubiconproject.com,REJECT
+DOMAIN-SUFFIX,openx.net,REJECT
+DOMAIN-SUFFIX,casalemedia.com,REJECT
+DOMAIN-SUFFIX,criteo.com,REJECT
+DOMAIN-SUFFIX,criteo.net,REJECT
+DOMAIN-SUFFIX,taboola.com,REJECT
+DOMAIN-SUFFIX,outbrain.com,REJECT
+DOMAIN-SUFFIX,doubleverify.com,REJECT
+DOMAIN-SUFFIX,moatads.com,REJECT
+DOMAIN-SUFFIX,adsafeprotected.com,REJECT
+
+# --- Taiwan & APAC Web/App Native Ad Networks ---
+DOMAIN-SUFFIX,popin.cc,REJECT
+DOMAIN-SUFFIX,dable.io,REJECT
+DOMAIN-SUFFIX,bridgewell.com,REJECT
+DOMAIN-SUFFIX,scupio.com,REJECT
+DOMAIN-SUFFIX,tenmax.io,REJECT
+DOMAIN-SUFFIX,innity.com,REJECT
+DOMAIN-SUFFIX,innity.net,REJECT
+DOMAIN-SUFFIX,adbert.com.tw,REJECT
+DOMAIN-SUFFIX,onead.com.tw,REJECT
+DOMAIN-SUFFIX,guoshipartners.com,REJECT
+DOMAIN-SUFFIX,vpon.com,REJECT
+
+# --- Mobile In-App Ad SDKs (Safe subset; avoids deep-link/auth SDKs) ---
+DOMAIN-SUFFIX,applovin.com,REJECT
+DOMAIN-SUFFIX,applvn.com,REJECT
+DOMAIN-SUFFIX,unityads.unity3d.com,REJECT
+DOMAIN-SUFFIX,vungle.com,REJECT
+DOMAIN-SUFFIX,supersonicads.com,REJECT
+DOMAIN-SUFFIX,ironsrc.com,REJECT
+DOMAIN-SUFFIX,adcolony.com,REJECT
+DOMAIN-SUFFIX,chartboost.com,REJECT
+DOMAIN-SUFFIX,mopub.com,REJECT
+DOMAIN-SUFFIX,pangle-global.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,e.qq.com,REJECT
+DOMAIN-SUFFIX,ad.qq.com,REJECT
+DOMAIN-SUFFIX,cpro.baidu.com,REJECT
+DOMAIN-SUFFIX,pos.baidu.com,REJECT
+DOMAIN-SUFFIX,mobads.baidu.com,REJECT
+
+# --- Web Analytics & Session Replay Trackers ---
+DOMAIN-SUFFIX,flurry.com,REJECT
+DOMAIN-SUFFIX,scorecardresearch.com,REJECT
+DOMAIN-SUFFIX,quantserve.com,REJECT
+DOMAIN-SUFFIX,hotjar.com,REJECT
+DOMAIN-SUFFIX,clarity.ms,REJECT
+
+# --- Apple Non-Essential Ad & Telemetry (Preserves Push, iCloud, App Store, Pay) ---
+DOMAIN,iadsdk.apple.com,REJECT
+DOMAIN,ca.iadsdk.apple.com,REJECT
+DOMAIN,cf.iadsdk.apple.com,REJECT
+DOMAIN,tr.iadsdk.apple.com,REJECT
+DOMAIN,ut.iadsdk.apple.com,REJECT
+DOMAIN,qwapi.apple.com,REJECT
+DOMAIN,advertising.apple.com,REJECT
+DOMAIN,api-adservices.apple.com,REJECT
+DOMAIN,metrics.icloud.com,REJECT
+DOMAIN,metrics.mzstatic.com,REJECT
+DOMAIN,securemetrics.apple.com,REJECT
+DOMAIN,supportmetrics.apple.com,REJECT
